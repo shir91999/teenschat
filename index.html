@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ChatZone - צ'אט לבני נוער</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+</head>
+<body class="landing-page">
+
+  <!-- Landing / Login Screen -->
+  <div id="landing-screen" class="screen active">
+    <div class="landing-bg">
+      <div class="bubble b1"></div>
+      <div class="bubble b2"></div>
+      <div class="bubble b3"></div>
+      <div class="bubble b4"></div>
+    </div>
+    <div class="landing-card">
+      <div class="logo-area">
+        <span class="logo-icon">💬</span>
+        <h1 class="logo-text">ChatZone</h1>
+        <p class="logo-sub">המקום שלך לדבר, לצחוק ולהכיר חברים חדשים</p>
+      </div>
+
+      <!-- Toggle Tabs -->
+      <div class="auth-tabs">
+        <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">כניסה</button>
+        <button class="tab-btn" id="tab-register" onclick="switchTab('register')">הרשמה</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+        <div class="input-group">
+          <span class="input-icon">👤</span>
+          <input type="text" id="login-username" placeholder="שם משתמש" maxlength="20" required autocomplete="off"/>
+        </div>
+        <div class="input-group">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="login-password" placeholder="סיסמה" required />
+        </div>
+        <p class="form-error" id="login-error"></p>
+        <button type="submit" class="btn-primary">כניסה 🚀</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form hidden" onsubmit="handleRegister(event)">
+        <div class="input-group">
+          <span class="input-icon">✏️</span>
+          <input type="text" id="reg-username" placeholder="שם משתמש (עד 20 תווים)" maxlength="20" required autocomplete="off"/>
+        </div>
+        <div class="input-group">
+          <span class="input-icon">🎂</span>
+          <input type="number" id="reg-age" placeholder="גיל (13–19)" min="13" max="19" required />
+        </div>
+        <div class="input-group avatar-picker-group">
+          <span class="input-icon">🎨</span>
+          <span class="avatar-label">בחר אווטאר:</span>
+          <div class="avatar-options" id="avatar-options"></div>
+        </div>
+        <div class="input-group">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="reg-password" placeholder="סיסמה" required />
+        </div>
+        <p class="form-error" id="reg-error"></p>
+        <button type="submit" class="btn-primary">הצטרפות 🎉</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App Screen -->
+  <div id="app-screen" class="screen">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="current-user" id="current-user-info">
+          <span class="user-avatar" id="sidebar-avatar">😎</span>
+          <div>
+            <p class="user-name" id="sidebar-username">טוען...</p>
+            <span class="online-badge">● מחובר</span>
+          </div>
+        </div>
+        <button class="icon-btn" id="logout-btn" onclick="logout()" title="התנתקות">🚪</button>
+      </div>
+
+      <!-- Rooms List -->
+      <div class="sidebar-section">
+        <h3 class="section-title">💬 חדרי צ'אט</h3>
+        <ul class="room-list" id="room-list"></ul>
+      </div>
+
+      <!-- Online Users -->
+      <div class="sidebar-section">
+        <h3 class="section-title">👥 משתמשים מחוברים</h3>
+        <ul class="users-list" id="online-users-list"></ul>
+      </div>
+    </aside>
+
+    <!-- Mobile overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <!-- Main Chat Area -->
+    <main class="chat-main">
+      <div class="chat-topbar">
+        <button class="icon-btn menu-btn" onclick="toggleSidebar()">☰</button>
+        <div class="chat-room-info">
+          <span class="room-emoji" id="active-room-emoji">💬</span>
+          <div>
+            <h2 class="room-title" id="active-room-title">בחר חדר</h2>
+            <p class="room-desc" id="active-room-desc">בחר חדר מהתפריט כדי להתחיל לשוחח</p>
+          </div>
+        </div>
+        <button class="icon-btn" onclick="clearMyMessages()" title="נקה הודעות שלי">🗑️</button>
+      </div>
+
+      <!-- Messages Area -->
+      <div class="messages-area" id="messages-area">
+        <div class="welcome-msg" id="welcome-msg">
+          <span class="welcome-emoji">👋</span>
+          <h3>ברוך הבא ל-ChatZone!</h3>
+          <p>בחר חדר צ'אט מהתפריט כדי להתחיל לשוחח</p>
+        </div>
+      </div>
+
+      <!-- Typing Indicator -->
+      <div class="typing-indicator hidden" id="typing-indicator">
+        <span></span><span></span><span></span>
+        <small id="typing-text">מישהו מקליד...</small>
+      </div>
+
+      <!-- Message Input -->
+      <div class="message-input-area" id="message-input-area">
+        <div class="emoji-picker-popup hidden" id="emoji-popup"></div>
+        <button class="icon-btn emoji-btn" onclick="toggleEmojiPicker()" title="אמוג'י">😊</button>
+        <input
+          type="text"
+          id="message-input"
+          placeholder="כתוב הודעה..."
+          maxlength="300"
+          autocomplete="off"
+          onkeydown="handleInputKey(event)"
+          oninput="handleTyping()"
+        />
+        <button class="btn-send" onclick="sendMessage()" title="שלח">➤</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
